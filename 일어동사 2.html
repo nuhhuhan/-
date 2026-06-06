@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>日本語動詞分類マスター</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <script src="https://unpkg.com/babel-standalone@6/babel.min.js"></script>
+
+  <style>
+    body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // --- 動詞のデータ定義 ---
+    const verbData = {
+      stative: {
+        id: "stative",
+        name: "状態動詞",
+        icon: <i className="fa-solid fa-bookmark text-emerald-500 text-2xl"></i>,
+        color: "emerald",
+        description: "時間的な幅を持たず、ある「状態」がすでに存在・継続していることを表す動詞です。\n最大の特徴は、進行形や結果の存続を表す「〜ている」の形にすることができない（あるいは、しなくてもすでに状態を表す）点です。",
+        testMethod: "①「〜ている」の形に接続できるかテストします（×あるている、×いるている）。\n②命令形（〜しろ）や意志形（〜よう）にできるか確認します。状態動詞は原則として進行の「〜ている」も意志表現もとりません。",
+        examples_verbs: ["ある", "いる", "できる", "要る", "値する", "違う", "似る"],
+        example_sentences: [
+          "机の上に本が【ある】。（× あっている）",
+          "私は日本語が【できる】。（× できている）",
+          "この仕事には特別なスキルが【要る】。（× 要っている）"
+        ],
+        exceptions: "「ある」は方言（関西弁の「あっている」等）を除き「〜ている」をとらないのが標準です。ただし、「違う」「似る」「そびえる」などの一部の動詞は、形のうえで「〜ている（違っている等）」をとりますが、動作の進行や結果ではなく「恒常的な状態」を表すため状態動詞に分類されます。例外的な形として区別して覚えるのがコツです。",
+        relationships: "状態動詞は、動作主の意志でコントロールできないため、基本的にはすべて [無意志動詞] に分類されます。"
+      },
+      dynamic: {
+        id: "dynamic",
+        name: "動作動詞",
+        icon: <i className="fa-solid fa-chart-line text-blue-500 text-2xl"></i>,
+        color: "blue",
+        description: "動作や変化を表す動詞です。[状態動詞] の対立概念であり、日本語の動詞の大部分がこれに属します。\n動作動詞は、「〜ている」の形にすることができます。\n時間的な幅の有無によって、さらに [継続動詞] と [瞬間動詞] に分類されます。",
+        testMethod: "「〜ている」の形にしたとき、「今まさにその動作をしている（進行）」または「動作が終わってその状態が残っている（結果の存続）」のどちらかの意味が自然に成立するかを確認します。",
+        examples_verbs: ["食べる", "飲む", "走る", "死ぬ", "結婚する", "開く"],
+        example_sentences: [
+          "今、ご飯を【食べている】。",
+          "彼はもう【結婚している】。"
+        ],
+        exceptions: "同じ動詞でも文脈によってアスペクト（相）が変わります。例えば「バスが走っている」は進行ですが、「彼は町まで走っている」は状態の存続を表すことがあります。また、動作動詞でも「（本が）売れる」「（水が）流れる」のような無意志動詞は、命令や意図の表現には使えない点に注意が必要です。",
+        relationships: "動作動詞は、人間の意図的な行為であれば [意志動詞] に、自然発生的な現象であれば [無意志動詞] になります。"
+      },
+      continuous: {
+        id: "continuous",
+        name: "継続動詞",
+        icon: <i className="fa-solid fa-rotate text-cyan-500 text-2xl"></i>,
+        color: "cyan",
+        description: "[動作動詞] の一種で、一定の時間をかけて行われる動作を表します。\n「〜ている」の形にすると、「動作の進行中（今まさに〜しているところだ）」を表すのが最大の特徴です。",
+        testMethod: "①「〜ている」にしたとき、「〜ている最中だ」という動作の『進行』として解釈できるか。\n②「〜終わる」「〜続ける」という複合動詞を作れるか（例：読み終わる、書き続ける）テストします。",
+        examples_verbs: ["食べる", "飲む", "読む", "書く", "走る", "教える", "話す"],
+        example_sentences: [
+          "今、ご飯を【食べている】。（進行）",
+          "図書館で本を【読む】。",
+          "毎日グラウンドを【走る】。"
+        ],
+        exceptions: "基本的には「時間をかけて行う動作」ですが、文脈によっては「習慣（毎日走っている）」や「経歴（フランス語を学んでいる）」を表すこともあります。「着る」などの着用動詞も、進行（今着ている最中）と結果（すでに着ている）の両義を持つため要注意です。",
+        relationships: "継続動詞の多くは [他動詞] であり [意志動詞] ですが、「雨が降る」のような [自動詞] かつ [無意志動詞] の継続動詞も存在します。"
+      },
+      instantaneous: {
+        id: "instantaneous",
+        name: "瞬間動詞",
+        icon: <i className="fa-solid fa-bolt text-amber-500 text-2xl"></i>,
+        color: "amber",
+        description: "[動作動詞] の一種で、一瞬で完了する動作や変化を表します。\n「〜ている」の形にすると、「変化した結果の存続（〜した状態が今も続いている）」を表すのが特徴です。",
+        testMethod: "①「〜ている」にしたとき、「すでに〜した状態が続いている（結果の存続）」という意味になるか確認します。\n②「〜終わる」「〜続ける」をつけて不自然になるか確認します（×死に終わる、×結婚し続ける）。",
+        examples_verbs: ["死ぬ", "結婚する", "落ちる", "割れる", "着る", "知る", "見つける"],
+        example_sentences: [
+          "彼はもう【結婚している】。（結婚という瞬間的な出来事の結果、配偶者がいる状態が続いている）",
+          "窓ガラスが【割れている】。",
+          "そのニュースは【知っている】。"
+        ],
+        exceptions: "学習上の最大の注意点は、英語の進行形とのズレです。英語の「I am knowing」は不可ですが日本語の「知っている」は可能であり、英語の「is dying（死にかけている）」は進行を表しますが日本語の「死んでいる」は結果の存続を表すなど、直訳が通用しない代表的なグループです。",
+        relationships: "自然現象（落ちる、割れる）などは [無意志動詞]、人間の意図的な行為（結婚する）は [意志動詞] になります。"
+      },
+      intransitive: {
+        id: "intransitive",
+        name: "自動詞",
+        icon: <i className="fa-solid fa-user text-indigo-500 text-2xl"></i>,
+        color: "indigo",
+        description: "動作が主語自身にのみ及ぶ動詞です。基本的に「〜を」という目的語をとりません（主語を示す「〜が」をとります）。\n自然発生的な変化や、単独での移動などを表すことが多いです。",
+        testMethod: "動詞の前に「（名詞）を」を置いたときに、不自然になるか（または対象への働きかけという意味が消えるか）を確認します。「〜が（動詞）」の形が基本となります。",
+        examples_verbs: ["開く", "閉まる", "落ちる", "起きる", "行く", "泣く", "咲く"],
+        example_sentences: [
+          "風でドアが【開く】。",
+          "子供が【泣く】。",
+          "朝6時に【起きる】。"
+        ],
+        exceptions: "最も間違いやすいのは、「空を飛ぶ」「道を歩く」「角を曲がる」のような『移動の通過点・経路』を示す「を」をとる自動詞です。これらは対象への働きかけではないため自動詞として扱います。また、無意志的な自動詞は「〜ている（開いている）」で結果の存続を表すことが多い点も重要です。",
+        relationships: "自動詞のうち、自然現象や自然な変化（開く、落ちる）は [無意志動詞] になりますが、人間の行動（行く、泣く）は [意志動詞] にも [無意志動詞] にもなり得ます。"
+      },
+      transitive: {
+        id: "transitive",
+        name: "他動詞",
+        icon: <i className="fa-solid fa-users text-violet-500 text-2xl"></i>,
+        color: "violet",
+        description: "動作が他の対象に及ぶ動詞です。「（名詞）を」という目的語を必要とします。\n誰かが意図的に何かに働きかける場合に使われることが多いです。",
+        testMethod: "①動詞の前に「（名詞）を」を置いて、対象への働きかけとして自然な文になるか。\n②「（名詞）が（動詞）てある」の形（結果の状態：例「ドアが開けてある」）を作れるかテストします。",
+        examples_verbs: ["開ける", "閉める", "落とす", "起こす", "食べる", "壊す", "読む"],
+        example_sentences: [
+          "私がドアを【開ける】。",
+          "彼がペンを【落とす】。",
+          "毎朝、子供を【起こす】。"
+        ],
+        exceptions: "「自動詞と他動詞のペア（例：開く/開ける）」が存在する動詞と、「ペアを持たない動詞（例：食べる）」があります。他動詞の「〜ている」は基本的に進行（開けている最中）を表しますが、結果の存続を表したい場合は「〜てある（開けてある）」を使うという使い分けが非常に重要です。",
+        relationships: "他動詞は、動作主の意図的な働きかけを含むため、大部分が [意志動詞] です。ただし「（うっかり）落とす」のように、無意志的に使われることもあります。"
+      },
+      volitional: {
+        id: "volitional",
+        name: "意志動詞",
+        icon: <i className="fa-solid fa-bullseye text-rose-500 text-2xl"></i>,
+        color: "rose",
+        description: "人間の意志によって始めたり、止めたりコントロールできる動作を表す動詞です。\n命令形や禁止形、願望（〜たい）、意図（〜つもりだ）などの形をとることができるのが特徴です。",
+        testMethod: "①意図・願望「〜よう / 〜つもりだ / 〜たい」、②命令・依頼「〜しろ / 〜てください」、③可能形「〜できる」の形にできるか。これらが全て自然に成立すれば意志動詞です。",
+        examples_verbs: ["食べる", "行く", "書く", "話す", "見る", "開ける", "走る"],
+        example_sentences: [
+          "明日、映画を【見に行く】つもりだ。（意図）",
+          "早くご飯を【食べなさい】。（命令）",
+          "私はあの人と【話したい】。（願望）"
+        ],
+        exceptions: "同じ動詞でも文脈によって入れ替わります。例えば「落とす」は、わざとであれば意志動詞、うっかりであれば無意志動詞になります。また、「見える」「聞こえる」などの知覚動詞は、自分の意志でコントロールできないため無意志動詞に分類される点がテストで頻出です。",
+        relationships: "意志動詞は、コントロール可能な動作であるため、必ず [動作動詞] （[継続動詞] または [瞬間動詞]）になります。[状態動詞] はコントロールできないため意志動詞にはなりません。"
+      },
+      nonVolitional: {
+        id: "nonVolitional",
+        name: "無意志動詞",
+        icon: <i className="fa-solid fa-wind text-slate-500 text-2xl"></i>,
+        color: "slate",
+        description: "人間の意志でコントロールできない動作や変化、状態、自然現象などを表す動詞です。\n命令形や願望（〜たい）、意図などの形をとることができません（または不自然になります）。",
+        testMethod: "意図（〜つもりだ）、願望（〜たい）、命令（〜しろ）、可能形（〜できる）の形にしたとき、意味が不自然になる、あるいは文法的に成立しないかを確認します。",
+        examples_verbs: ["降る", "晴れる", "わかる", "落ちる", "忘れる", "老いる", "咲く"],
+        example_sentences: [
+          "明日、雨が【降る】だろう。（× 降ろう）",
+          "その気持ちはよく【わかる】。（× わかりたい）",
+          "うっかり鍵を【忘れてしまった】。"
+        ],
+        exceptions: "心理や生理現象（困る、疲れる）、自然現象（降る、咲く）、可能・自発（書ける、見つかる）などが代表的です。ただし、「嫌なことは早く忘れよう（忘れる）」「風邪を治そう（治る）」のように、話者の強い思いや間接的な努力を表現する場合、一時的に意志動詞のように振る舞うことがあります。",
+        relationships: "[状態動詞] （ある、いる、できる等）はすべてコントロールできないため無意志動詞です。また、[自動詞] の中で自然現象や状態変化を表すもの（開く、落ちる）も無意志動詞です。"
+      }
+    };
+
+    // --- ナビゲーションツリー構造 ---
+    const menuStructure = [
+      {
+        categoryId: "aspect",
+        categoryName: "アスペクト（相）による分類",
+        description: "時間的な性質（状態か、進行か、瞬間か）",
+        items: [
+          { id: "stative", level: 0 },
+          { 
+            id: "dynamic", 
+            level: 0,
+            children: [
+              { id: "continuous", level: 1 },
+              { id: "instantaneous", level: 1 }
+            ]
+          }
+        ]
+      },
+      {
+        categoryId: "transitivity",
+        categoryName: "自他による分類",
+        description: "目的語（〜を）をとるかどうか",
+        items: [
+          { id: "intransitive", level: 0 },
+          { id: "transitive", level: 0 }
+        ]
+      },
+      {
+        categoryId: "volition",
+        categoryName: "意志性による分類",
+        description: "コントロール可能かどうか",
+        items: [
+          { id: "volitional", level: 0 },
+          { id: "nonVolitional", level: 0 }
+        ]
+      }
+    ];
+
+    // --- リンク付きテキストコンポーネント ---
+    const LinkText = ({ text, onNavigate }) => {
+      if (!text) return null;
+      const parts = text.split(/\[(.*?)\]/g);
+      
+      return (
+        <span className="leading-relaxed">
+          {parts.map((part, index) => {
+            if (index % 2 === 1) {
+              const targetId = Object.keys(verbData).find(key => verbData[key].name === part);
+              if (targetId) {
+                return (
+                  <button 
+                    key={index} 
+                    onClick={() => onNavigate(targetId)}
+                    className="inline-flex items-center text-indigo-600 hover:text-indigo-800 bg-indigo-50 hover:bg-indigo-100 px-1.5 py-0.5 rounded transition-colors duration-200 mx-0.5 align-baseline font-bold border border-indigo-200 cursor-pointer"
+                  >
+                    {part}
+                  </button>
+                );
+              }
+              return <strong key={index} className="text-slate-800 font-bold mx-0.5">[{part}]</strong>;
+            }
+            return <span key={index}>{part}</span>;
+          })}
+        </span>
+      );
+    };
+
+    // --- メインアプリケーション ---
+    function App() {
+      const [selectedId, setSelectedId] = useState("stative");
+      const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+      const handleNavigate = (id) => {
+        setSelectedId(id);
+        setIsMobileMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const selectedData = verbData[selectedId];
+
+      const getColorClasses = (color) => {
+        const colors = {
+          emerald: { bg: 'bg-emerald-50', border: 'border-emerald-200', text: 'text-emerald-800', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+          blue: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-800', badge: 'bg-blue-100 text-blue-800 border-blue-300' },
+          cyan: { bg: 'bg-cyan-50', border: 'border-cyan-200', text: 'text-cyan-800', badge: 'bg-cyan-100 text-cyan-800 border-cyan-300' },
+          amber: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-800', badge: 'bg-amber-100 text-amber-800 border-amber-300' },
+          indigo: { bg: 'bg-indigo-50', border: 'border-indigo-200', text: 'text-indigo-800', badge: 'bg-indigo-100 text-indigo-800 border-indigo-300' },
+          violet: { bg: 'bg-violet-50', border: 'border-violet-200', text: 'text-violet-800', badge: 'bg-violet-100 text-violet-800 border-violet-300' },
+          rose: { bg: 'bg-rose-50', border: 'border-rose-200', text: 'text-rose-800', badge: 'bg-rose-100 text-rose-800 border-rose-300' },
+          slate: { bg: 'bg-slate-50', border: 'border-slate-200', text: 'text-slate-800', badge: 'bg-slate-100 text-slate-800 border-slate-300' },
+        };
+        return colors[color] || colors.slate;
+      };
+
+      const themeClasses = getColorClasses(selectedData.color);
+
+      const renderMenuItem = (item) => {
+        const data = verbData[item.id];
+        const isSelected = selectedId === item.id;
+        
+        return (
+          <div key={item.id} className="mb-1">
+            <button
+              onClick={() => handleNavigate(item.id)}
+              className={`w-full text-left flex items-center px-3 py-2 rounded-lg transition-all duration-200 ${
+                item.level > 0 ? 'ml-4 w-[calc(100%-1rem)] text-sm' : 'text-base font-medium'
+              } ${
+                isSelected 
+                  ? 'bg-indigo-100 text-indigo-900 shadow-sm font-bold' 
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              {item.level > 0 && <i className="fa-solid fa-chevron-right text-xs mr-2 text-slate-400"></i>}
+              <span className="flex-1">{data.name}</span>
+              {isSelected && <div className="w-2 h-2 rounded-full bg-indigo-500"></div>}
+            </button>
+            
+            {item.children && (
+              <div className="mt-1 border-l-2 border-slate-200 ml-5 pl-1">
+                {item.children.map(child => renderMenuItem(child))}
+              </div>
+            )}
+          </div>
+        );
+      };
+
+      return (
+        <div className="min-h-screen">
+          <header className="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex justify-between items-center h-16">
+                <div className="flex items-center">
+                  <i className="fa-solid fa-layer-group text-indigo-600 text-2xl mr-3"></i>
+                  <h1 className="text-xl font-bold text-slate-900 tracking-tight">日本語動詞分類マスター</h1>
+                </div>
+                <button
+                  onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+                  className="md:hidden p-2 rounded-md text-slate-400 hover:text-slate-500 hover:bg-slate-100"
+                >
+                  <i className={`fa-solid ${isMobileMenuOpen ? 'fa-xmark' : 'fa-bars'} text-xl`}></i>
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
+            <div className={`md:w-72 flex-shrink-0 md:block ${isMobileMenuOpen ? 'block' : 'hidden'}`}>
+              <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-4 sticky top-24">
+                <h2 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 px-3">学習メニュー</h2>
+                <div className="space-y-6">
+                  {menuStructure.map((category) => (
+                    <div key={category.categoryId}>
+                      <h3 className="text-sm font-bold text-slate-900 px-3 mb-1">{category.categoryName}</h3>
+                      <p className="text-xs text-slate-500 px-3 mb-2">{category.description}</p>
+                      <div className="space-y-1">
+                        {category.items.map(item => renderMenuItem(item))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex-1 max-w-4xl">
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden transition-all duration-300">
+                <div className={`${themeClasses.bg} border-b ${themeClasses.border} p-6 sm:p-8`}>
+                  <div className="flex items-center mb-4">
+                    <div className="p-3 bg-white rounded-xl shadow-sm mr-4 flex items-center justify-center w-12 h-12">
+                      {selectedData.icon}
+                    </div>
+                    <h2 className={`text-3xl font-bold ${themeClasses.text}`}>
+                      {selectedData.name}
+                    </h2>
+                  </div>
+                  <p className="text-slate-700 text-lg leading-relaxed whitespace-pre-line font-medium">
+                    <LinkText text={selectedData.description} onNavigate={handleNavigate} />
+                  </p>
+                </div>
+
+                <div className="p-6 sm:p-8 space-y-8">
+                  <section>
+                    <h3 className="flex items-center text-lg font-bold text-slate-900 mb-4">
+                      <i className="fa-solid fa-circle-check text-indigo-500 mr-2"></i>
+                      代表的な動詞
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                      {selectedData.examples_verbs.map((verb, i) => (
+                        <span key={i} className={`px-4 py-1.5 rounded-full text-sm font-bold border shadow-sm ${themeClasses.badge}`}>
+                          {verb}
+                        </span>
+                      ))}
+                      <span className="px-4 py-1.5 rounded-full text-sm font-medium text-slate-500 bg-slate-50 border border-slate-200">
+                        など...
+                      </span>
+                    </div>
+                  </section>
+
+                  <section>
+                    <h3 className="flex items-center text-lg font-bold text-slate-900 mb-4">
+                      <i className="fa-solid fa-book-open text-indigo-500 mr-2"></i>
+                      例文
+                    </h3>
+                    <div className="space-y-3">
+                      {selectedData.example_sentences.map((sentence, i) => {
+                        const parts = sentence.split(/【(.*?)】/);
+                        return (
+                          <div key={i} className="p-4 bg-slate-50 rounded-xl border border-slate-100 flex">
+                            <span className="text-indigo-400 font-bold mr-3 select-none">{i + 1}.</span>
+                            <p className="text-slate-800 text-lg">
+                              {parts.map((part, j) => 
+                                j % 2 === 1 
+                                  ? <strong key={j} className={`font-bold pb-0.5 border-b-2 ${themeClasses.border} ${themeClasses.text}`}>{part}</strong>
+                                  : <span key={j}>{part}</span>
+                              )}
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </section>
+
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <section className="bg-amber-50 rounded-xl p-5 border border-amber-200">
+                      <h3 className="flex items-center text-base font-bold text-amber-900 mb-3">
+                        <i className="fa-solid fa-lightbulb text-amber-600 mr-2"></i>
+                        見分けるためのテスト
+                      </h3>
+                      <p className="text-amber-800 text-sm leading-relaxed">
+                        {selectedData.testMethod}
+                      </p>
+                    </section>
+
+                    <section className="bg-indigo-50 rounded-xl p-5 border border-indigo-200">
+                      <h3 className="flex items-center text-base font-bold text-indigo-900 mb-3">
+                        <i className="fa-solid fa-circle-info text-indigo-600 mr-2"></i>
+                        他の分類との関係性
+                      </h3>
+                      <div className="text-indigo-800 text-sm leading-relaxed">
+                        <LinkText text={selectedData.relationships} onNavigate={handleNavigate} />
+                      </div>
+                    </section>
+                  </div>
+
+                  {selectedData.exceptions && (
+                    <section className="bg-rose-50 rounded-xl p-5 border border-rose-200">
+                      <h3 className="flex items-center text-base font-bold text-rose-900 mb-3">
+                        <i className="fa-solid fa-triangle-exclamation text-rose-600 mr-2"></i>
+                        例外・学習上の注意点
+                      </h3>
+                      <div className="text-rose-800 text-sm leading-relaxed">
+                        <LinkText text={selectedData.exceptions} onNavigate={handleNavigate} />
+                      </div>
+                    </section>
+                  )}
+                </div>
+              </div>
+              
+              <div className="mt-8 text-center text-slate-500 text-sm pb-8">
+                <p>※文脈や方言によって、動詞の分類や振る舞いが変わることがあります。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // 描画処理
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
